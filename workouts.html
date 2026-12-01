@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workouts - TF.Tracker</title>
+    <link rel="stylesheet" href="css/style.css?v=dark-orange-4" />
+    <script src="js/workouts.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+      <nav class="navbar" aria-label="Main navigation">
+        <a class="logo" href="index.html" aria-label="TF.Tracker home"
+          ><span class="brand-mark" aria-hidden="true">//</span> TF.Tracker</a
+        >
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="workouts.html?theme=dark-orange-4" aria-current="page">Workouts</a></li>
+          <li><a href="log-workout.html?theme=dark-orange-4">Log Workout</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+        <a href="log-workout.html?theme=dark-orange-4" class="btn"
+          >Log a workout <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="main-content">
+      <section class="workout-hero">
+        <span class="eyebrow">THE WORKOUT LIBRARY</span>
+        <h1>Find your next challenge.</h1>
+        <p>
+          Explore exercises to build strength, improve endurance, and achieve
+          your fitness goals.
+        </p>
+      </section>
+      <section class="workouts-section">
+        <h2>Six essentials. Plenty of possibilities.</h2>
+        <div class="search-container">
+          <input
+            type="search"
+            id="workoutSearch"
+            placeholder="Search workouts..."
+            aria-label="Search workouts"
+          />
+        </div>
+        <div class="workout-filters">
+          <button
+            class="filter-btn active"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            All
+          </button>
+          <button
+            class="filter-btn"
+            data-filter="strength"
+            aria-pressed="false"
+          >
+            Strength
+          </button>
+          <button
+            class="filter-btn"
+            data-filter="lower-body"
+            aria-pressed="false"
+          >
+            Lower Body
+          </button>
+          <button class="filter-btn" data-filter="core" aria-pressed="false">
+            Core
+          </button>
+          <button class="filter-btn" data-filter="cardio" aria-pressed="false">
+            Cardio
+          </button>
+        </div>
+        <p id="noWorkoutsMessage" role="status" hidden>
+          No workouts match your search. Try another name or category.
+        </p>
+        <div class="workout-container">
+          <div class="workout-card" data-category="strength">
+            <img
+              src="images/pushups.jpg"
+              alt="Person doing push-ups"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Strength </span>
+            <h3>Push-Ups</h3>
+            <p>Strengthen your chest, shoulders, and arms.</p>
+            <p class="workout-reps">3 Sets - 10 Reps</p>
+            <a class="card-link" href="log-workout.html?workout=Push-Ups&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+          <div class="workout-card" data-category="lower-body">
+            <img
+              src="images/squats.jpg"
+              alt="Person performing squats"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Lower Body </span>
+            <h3>Squats</h3>
+            <p>Build strength in your legs and glutes.</p>
+            <p class="workout-reps">3 Sets - 15 Reps</p>
+            <a class="card-link" href="log-workout.html?workout=Squats&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+          <div class="workout-card" data-category="core">
+            <img
+              src="images/plank.jpg"
+              alt="Person doing a plank exercise"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Core </span>
+            <h3>Plank</h3>
+            <p>Improve your core strength and stability.</p>
+            <p class="workout-reps">3 Sets - 30 Seconds</p>
+            <a class="card-link" href="log-workout.html?workout=Plank&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+          <div class="workout-card" data-category="cardio">
+            <img
+              src="images/jumpingjacks.jpg"
+              alt="Person doing jumping jacks"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Cardio </span>
+            <h3>Jumping Jacks</h3>
+            <p>Improve cardiovascular fitness and endurance.</p>
+            <p class="workout-reps">3 Sets - 30 Seconds</p>
+            <a class="card-link" href="log-workout.html?workout=Jumping+Jacks&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+          <div class="workout-card" data-category="lower-body">
+            <img
+              src="images/lunges.jpg"
+              alt="Person performing lunges"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Lower Body </span>
+            <h3>Lunges</h3>
+            <p>Strengthen your legs and improve your balance.</p>
+            <p class="workout-reps">3 Sets - 10 Reps Per Leg</p>
+            <a class="card-link" href="log-workout.html?workout=Lunges&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+          <div class="workout-card" data-category="core">
+            <img
+              src="images/crunches.jpg"
+              alt="Person doing abdominal crunches"
+              class="workout-image"
+              loading="lazy"
+              width="600"
+              height="400"
+            />
+            <span class="workout-category"> Core </span>
+            <h3>Crunches</h3>
+            <p>Strengthen your abdominal muscles.</p>
+            <p class="workout-reps">3 Sets - 15 Reps</p>
+            <a class="card-link" href="log-workout.html?workout=Crunches&amp;theme=dark-orange-4"
+              >Log this exercise &nearr;</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong>TF.Tracker<span style="color: var(--accent)">.</span></strong>
+      <p>&copy; 2026 TF.Tracker. Built for your everyday progress.</p>
+      <a href="workouts.html?theme=dark-orange-4">Keep moving &nearr;</a>
+    </footer>
+  </body>
+</html>

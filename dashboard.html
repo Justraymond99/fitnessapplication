@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - TF.Tracker</title>
+    <link rel="stylesheet" href="css/style.css?v=dark-orange-3" />
+    <script src="js/storage.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+      <nav class="navbar" aria-label="Main navigation">
+        <a class="logo" href="index.html" aria-label="TF.Tracker home"
+          ><span class="brand-mark" aria-hidden="true">//</span> TF.Tracker</a
+        >
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="workouts.html?theme=dark-orange-4">Workouts</a></li>
+          <li><a href="log-workout.html?theme=dark-orange-4">Log Workout</a></li>
+          <li><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+        <a href="log-workout.html?theme=dark-orange-4" class="btn"
+          >Log a workout <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="main-content" class="dashboard">
+      <section class="dashboard-header">
+        <span class="eyebrow">YOUR TRAINING, AT A GLANCE</span>
+        <h1>Every session counts.</h1>
+        <p>Welcome back! Here is your fitness progress overview.</p>
+        <a href="log-workout.html?theme=dark-orange-4" class="btn">Log a workout &nearr;</a>
+      </section>
+      <section class="dashboard-stats">
+        <div class="stat-card">
+          <h3>Total Workouts</h3>
+          <p class="stat-number" id="totalWorkouts">0</p>
+          <p>Completed workouts</p>
+        </div>
+        <div class="stat-card">
+          <h3>Workout Minutes</h3>
+          <p class="stat-number" id="totalMinutes">0</p>
+          <p>Total exercise minutes</p>
+        </div>
+        <div class="stat-card">
+          <h3>Goals Achieved</h3>
+          <p class="stat-number" id="goalsAchieved">0</p>
+          <p>Of 3 weekly category goals</p>
+        </div>
+      </section>
+      <section class="dashboard-progress">
+        <h2>Weekly Progress</h2>
+        <p>
+          Track your progress toward your goals over the last 7 days: 60 minutes
+          each for strength, cardio, and core.
+        </p>
+        <div class="progress-item">
+          <div class="progress-label">
+            <span>Strength Training</span>
+            <span id="strengthPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="strengthBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label">
+            <span>Cardio</span>
+            <span id="cardioPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="cardioBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label">
+            <span>Core Exercises</span>
+            <span id="corePercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="coreBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+      <section class="recent-workouts">
+        <h2>Recent Workouts</h2>
+        <div id="recentWorkoutsList">
+          <p>No workouts recorded yet.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong>TF.Tracker<span style="color: var(--accent)">.</span></strong>
+      <p>&copy; 2026 TF.Tracker. Built for your everyday progress.</p>
+      <a href="workouts.html?theme=dark-orange-4">Keep moving &nearr;</a>
+    </footer>
+  </body>
+</html>

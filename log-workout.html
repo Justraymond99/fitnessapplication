@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log Workout - TF.Tracker</title>
+    <link rel="stylesheet" href="css/style.css?v=dark-orange-4" />
+    <script src="js/storage.js" defer></script>
+    <script src="js/log-workout.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+      <nav class="navbar" aria-label="Main navigation">
+        <a class="logo" href="index.html" aria-label="TF.Tracker home"
+          ><span class="brand-mark" aria-hidden="true">//</span> TF.Tracker</a
+        >
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="workouts.html?theme=dark-orange-4">Workouts</a></li>
+          <li>
+            <a href="log-workout.html?theme=dark-orange-4" aria-current="page">Log Workout</a>
+          </li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+        <a href="log-workout.html?theme=dark-orange-4" class="btn"
+          >Log a workout <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="main-content" class="log-section">
+      <div class="log-container">
+        <span class="eyebrow">BUILD YOUR MOMENTUM</span>
+        <h1>Put the work on record.</h1>
+        <p>
+          Record your completed workouts and track your fitness progress.
+          Workouts are saved only in this browser.
+        </p>
+        <form id="logWorkoutForm">
+          <div class="form-group">
+            <label for="workoutName"> Select Workout </label>
+            <select id="workoutName" name="workout" required>
+              <option value="">Choose a workout</option>
+              <option value="Push-Ups">Push-Ups</option>
+              <option value="Squats">Squats</option>
+              <option value="Plank">Plank</option>
+              <option value="Jumping Jacks">Jumping Jacks</option>
+              <option value="Lunges">Lunges</option>
+              <option value="Crunches">Crunches</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="workoutMinutes"> Duration (Minutes) </label>
+            <input
+              type="number"
+              id="workoutMinutes"
+              name="duration"
+              placeholder="Enter workout duration"
+              min="1"
+              max="600"
+              required
+            />
+          </div>
+          <button type="submit" class="btn log-btn">Save Workout</button>
+        </form>
+        <p id="logMessage" role="status"></p>
+      </div>
+      <div class="log-container">
+        <h2>My Workout History</h2>
+        <ul id="workoutHistory" class="log-history"></ul>
+      </div>
+    </main>
+    <footer>
+      <strong>TF.Tracker<span style="color: var(--accent)">.</span></strong>
+      <p>&copy; 2026 TF.Tracker. Built for your everyday progress.</p>
+      <a href="workouts.html?theme=dark-orange-4">Keep moving &nearr;</a>
+    </footer>
+  </body>
+</html>

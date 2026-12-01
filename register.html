@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - TF.Tracker</title>
+    <link rel="stylesheet" href="css/style.css?v=dark-orange-3" />
+    <script src="js/auth.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+      <nav class="navbar" aria-label="Main navigation">
+        <a class="logo" href="index.html" aria-label="TF.Tracker home"
+          ><span class="brand-mark" aria-hidden="true">//</span> TF.Tracker</a
+        >
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="workouts.html?theme=dark-orange-4">Workouts</a></li>
+          <li><a href="log-workout.html?theme=dark-orange-4">Log Workout</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+        <a href="log-workout.html?theme=dark-orange-4" class="btn"
+          >Log a workout <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="main-content">
+      <section class="register-section">
+        <div class="register-container">
+          <span class="eyebrow">YOUR FITNESS STARTS HERE</span>
+          <h1>Create Your Account</h1>
+          <p class="demo-note">
+            Frontend demo only. Use sample details; no account is created and no
+            credentials are saved.
+          </p>
+          <p>Start your fitness journey today!</p>
+          <form id="registerForm" data-demo-form onsubmit="return false;">
+            <div class="form-group">
+              <label for="fullname"> Full Name </label>
+              <input
+                type="text"
+                id="fullname"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="email"> Email Address </label>
+              <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-container">
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Create a password"
+                  minlength="8"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="password"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="confirm_password"> Confirm Password </label>
+              <div class="password-container">
+                <input
+                  type="password"
+                  id="confirm_password"
+                  placeholder="Confirm your password"
+                  minlength="8"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="confirm_password"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn register-btn">
+              Create Account
+            </button>
+          </form>
+          <p id="authMessage" role="status"></p>
+          <p>
+            <a class="btn-secondary" href="dashboard.html"
+              >Explore Demo Dashboard</a
+            >
+          </p>
+          <p class="login-link">
+            Already have an account?
+            <a href="login.html">Login</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong>TF.Tracker<span style="color: var(--accent)">.</span></strong>
+      <p>&copy; 2026 TF.Tracker. Built for your everyday progress.</p>
+      <a href="workouts.html?theme=dark-orange-4">Keep moving &nearr;</a>
+    </footer>
+  </body>
+</html>
