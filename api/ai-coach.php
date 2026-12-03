@@ -26,19 +26,31 @@ function shorten(string $text, int $max): string
 }
 
 // Allow at most $max requests per user per hour. Timestamps live in a small temp file.
+// If the new count cannot be saved this throws, so no request is sent without being counted.
 function under_hourly_limit(int $userId, int $max): bool
 {
     $file = fopen(sys_get_temp_dir() . "/tf_tracker_ai_$userId.json", 'c+');
-    flock($file, LOCK_EX);
-    $times = json_decode(stream_get_contents($file), true) ?: [];
-    $times = array_values(array_filter($times, fn($t) => $t > time() - 3600));
+    if ($file === false || !flock($file, LOCK_EX)) {
+        throw new RuntimeException('Cannot open the AI request counter.');
+    }
+    $oldJson = (string) stream_get_contents($file);
+    $times   = json_decode($oldJson, true);
+    $times   = array_values(array_filter(is_array($times) ? $times : [], fn($t) => $t > time() - 3600));
     $allowed = count($times) < $max;
     if ($allowed) {
         $times[] = time();
+        $json = json_encode($times);
+        // Write the new list over the old one first and cut the file afterwards,
+        // so a failed write never leaves the counter empty.
+        rewind($file);
+        if (fwrite($file, $json) !== strlen($json) || !ftruncate($file, strlen($json))) {
+            rewind($file);
+            fwrite($file, $oldJson);
+            ftruncate($file, strlen($oldJson));
+            fclose($file);
+            throw new RuntimeException('Cannot save the AI request counter.');
+        }
     }
-    ftruncate($file, 0);
-    rewind($file);
-    fwrite($file, json_encode($times));
     fclose($file); // also releases the lock
     return $allowed;
 }
@@ -48,7 +60,13 @@ if ($apiKey === '') {
     fail('The AI Fitness Assistant is not set up on this server yet.', 503);
 }
 $maxPerHour = (int) (config()['ai_requests_per_hour'] ?? 5);
-if (!under_hourly_limit($userId, $maxPerHour)) {
+try {
+    $withinLimit = under_hourly_limit($userId, $maxPerHour);
+} catch (RuntimeException $e) {
+    error_log('AI coach: ' . $e->getMessage());
+    fail('The AI Fitness Assistant is unavailable right now. The rest of your dashboard still works.', 503);
+}
+if (!$withinLimit) {
     fail("You have used all $maxPerHour AI requests for this hour. Please try again later.", 429);
 }
 

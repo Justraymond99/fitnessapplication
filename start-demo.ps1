@@ -61,6 +61,11 @@ foreach ($table in @("users", "workouts", "workout_sets", "exercises", "fitness_
     $present = & $mysql @mysqlArgs -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='fitness_website' AND table_name='$table';"
     if ($LASTEXITCODE -ne 0 -or [int]($present | Select-Object -Last 1) -lt 1) { $missing += $table }
 }
+# The dashboard and workout history read from these views.
+foreach ($view in @("v_user_dashboard", "v_workout_summary", "v_latest_progress")) {
+    $present = & $mysql @mysqlArgs -e "SELECT COUNT(*) FROM information_schema.views WHERE table_schema='fitness_website' AND table_name='$view';"
+    if ($LASTEXITCODE -ne 0 -or [int]($present | Select-Object -Last 1) -lt 1) { $missing += $view }
+}
 if ($missing.Count -gt 0) {
     Stop-Demo ("Existing SQL schema is incomplete (" + ($missing -join ", ") + "). Back up your database and follow the README; this launcher never overwrites existing tables.")
 }

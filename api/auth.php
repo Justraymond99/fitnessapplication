@@ -112,9 +112,24 @@ function to_number(mixed $value, float $min, float $max): ?float
 // A real calendar date written as YYYY-MM-DD.
 function to_date(mixed $value): ?string
 {
-    if (!is_string($value)) {
+    // Check the shape first. This also rejects null bytes, which make createFromFormat() throw.
+    if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}\z/', $value)) {
         return null;
     }
     $d = DateTime::createFromFormat('!Y-m-d', $value);
     return ($d && $d->format('Y-m-d') === $value) ? $value : null;
+}
+
+// The exercises on the Workouts page and their muscle group. If one is missing from the
+// `exercises` table it is added the first time it is saved with sets and reps.
+function bodyweight_exercises(): array
+{
+    return [
+        'Push-Ups'      => 'Chest',
+        'Squats'        => 'Legs',
+        'Plank'         => 'Core',
+        'Jumping Jacks' => 'Cardio',
+        'Lunges'        => 'Legs',
+        'Crunches'      => 'Core',
+    ];
 }

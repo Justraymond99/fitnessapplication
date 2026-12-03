@@ -13,16 +13,9 @@ start_api(['GET', 'POST']);
 $userId = require_login();
 $pdo = db();
 
-// The exercises on the Workouts page. If one is missing from the `exercises` table
-// it is added the first time it is used (muscle_group is required by the table).
-$bodyweightExercises = [
-    'Push-Ups'      => 'Chest',
-    'Squats'        => 'Legs',
-    'Plank'         => 'Core',
-    'Jumping Jacks' => 'Cardio',
-    'Lunges'        => 'Legs',
-    'Crunches'      => 'Core',
-];
+// The exercises on the Workouts page (see auth.php). If one is missing from the `exercises`
+// table it is added the first time it is used (muscle_group is required by the table).
+$bodyweightExercises = bodyweight_exercises();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // v_workout_summary is an existing view: workouts joined with their total sets and reps.

@@ -21,13 +21,13 @@ if (dashboard) {
     let coreMinutes = 0;
 
     data.week_workouts.forEach(function (workout) {
-      const name = workout.workout_name;
+      // The server decides each workout's category (see api/dashboard.php).
       const minutes = Number(workout.duration_minutes) || 0;
-      if (name === "Push-Ups" || name === "Squats" || name === "Lunges") {
+      if (workout.category === "strength") {
         strengthMinutes += minutes;
-      } else if (name === "Jumping Jacks") {
+      } else if (workout.category === "cardio") {
         cardioMinutes += minutes;
-      } else if (name === "Plank" || name === "Crunches") {
+      } else if (workout.category === "core") {
         coreMinutes += minutes;
       }
     });

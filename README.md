@@ -15,7 +15,7 @@ It does **not** overwrite an existing database or configuration file. It assumes
 
 ## Set up on your computer
 
-You need PHP 8.1 or newer with the `pdo_mysql` extension, and MySQL or MariaDB. XAMPP has all of these.
+You need PHP 8.1 or newer with the `pdo_mysql` and `curl` extensions, and MySQL or MariaDB. XAMPP has all of these. `curl` is used by the AI Fitness Assistant and by the tests. If your PHP lacks it, remove the `;` before `extension=curl` in `php.ini`.
 
 1. Start MySQL (in XAMPP, start the **MySQL** module).
 2. Create the database and import the schema. In phpMyAdmin, click **New**, name it `fitness_website`, choose `utf8mb4_unicode_ci`, then open it, click **Import**, and pick `fitness_website.sql`. Or run these commands from the project folder:
@@ -47,13 +47,13 @@ Each user can make 5 AI requests per hour (`ai_requests_per_hour`). Each click s
 
 ## Run the tests
 
-The tests use the database in `api/config.php`. Point it at a test database, not your real one. The tests create two users and delete them when they finish. They start their own PHP servers on ports 8080 to 8082 and a fake OpenAI server, so they never call OpenAI or cost money.
+The tests use the database in `api/config.php`. Point it at a test database, not your real one. The tests create three users and delete them when they finish. They start their own PHP servers on ports 8080 to 8082 and a fake OpenAI server, so they never call OpenAI or cost money.
 
 ```
 php tests/run-tests.php
 ```
 
-If you see "could not find driver", run `php -d extension=pdo_mysql tests/run-tests.php`.
+If you see "could not find driver", run `php -d extension=pdo_mysql tests/run-tests.php`. If you see "Call to undefined function curl_init()", enable the `curl` extension as described above.
 
 ## Files
 
@@ -87,8 +87,11 @@ The tables `workout_routines`, `routine_exercises` and `user_profiles` are not u
 
 | Check | Result |
 |---|---|
-| Mocked tests (`php tests/run-tests.php`) | 100 of 100 checks passed. The tests never call OpenAI. |
+| Mocked tests (`php tests/run-tests.php`) | 117 of 117 checks passed (the original 100 plus 17 for the review fixes below). The tests never call OpenAI. They also passed with `OPENAI_API_KEY` and `OPENAI_BASE_URL` set to bad values, which the test servers ignore. |
 | Clean launcher setup (`start-demo.ps1`, simulated XAMPP folder, empty database) | Passed after fixing a PowerShell quoting bug in the PHP extension check. The schema imported, the server started, and the AI button returned 503 with no key. |
+| Launcher on an existing database missing a view | Stops with "Existing SQL schema is incomplete (v_latest_progress)" and starts no server. With all views present it starts normally. |
+| Double click on Save Workout (browser) | One workout saved. Before the fix, the same test saved two. A failed save can be retried. |
+| Weekly progress bars (browser) | A Bench Press workout counts toward Strength. Jumping Jacks count toward Cardio and Plank toward Core. |
 | Model access (`gpt-6-luna`) | Available (HTTP 200 from the models endpoint). |
 | Live OpenAI request (one click, authorized) | Passed. The focus, three exercises and a tip displayed. The request took about 4.5 seconds and returned HTTP 200. |
 | Logout with a stale CSRF token | Passed. Logout returns to `login.html`, the server session ends, and private endpoints return 401. |
@@ -102,5 +105,5 @@ Two earlier live attempts failed with the generic "unavailable" message. Their c
 - BMI is a general screening number, not a medical diagnosis.
 - One progress record is kept per user per day. Saving again on the same day updates that record.
 - The AI request limit counts requests in a temp file on the server. It resets if the server's temp folder is cleared.
-- Login does not limit repeated wrong passwords.
+- After 5 wrong passwords for the same email, logins for that email are refused for up to 15 minutes. The count is kept in a temp file (like the AI limit), so it also applies to a browser that drops its session cookie. It is per email, not per computer.
 - Tested on MariaDB 10.4.32 and PHP 8.3. Other versions are untested.

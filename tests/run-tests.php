@@ -284,6 +284,8 @@ $invalidGoals = [
     'negative target weight' => ['goal_type' => 'weight_loss', 'description' => 'x', 'target_weight_kg' => -5],
     'impossible date'   => ['goal_type' => 'other', 'description' => 'x', 'target_date' => '2026-02-31'],
     'date in the past'  => ['goal_type' => 'other', 'description' => 'x', 'target_date' => '2000-01-01'],
+    'date with a null byte' => ['goal_type' => 'other', 'description' => 'x', 'target_date' => "2099-01-01\0"],
+    'date with a trailing newline' => ['goal_type' => 'other', 'description' => 'x', 'target_date' => "2099-01-01\n"],
 ];
 foreach ($invalidGoals as $label => $data) {
     $alice->post('/api/goals.php', $data);
@@ -357,6 +359,80 @@ $owner = (int) $pdo->query('SELECT user_id FROM workouts WHERE workout_id = ' . 
 check('a user_id sent by the browser is ignored (saved to Bob)', $owner !== $aliceId);
 
 // ================================================================
+section('Login throttling (repeated wrong passwords)');
+$emailC = "carol.$suffix@example.com";
+$passC  = 'Carolpass123';
+$carol  = new Client($app);
+$carol->post('/api/register.php', ['full_name' => 'Carol Tester', 'email' => $emailC, 'password' => $passC, 'confirm_password' => $passC]);
+$codes = [];
+for ($i = 1; $i <= 5; $i++) {
+    $carol->post('/api/login.php', ['email' => $emailC, 'password' => "Wrongpass$i"]);
+    $codes[] = $carol->status;
+}
+check('the first 5 wrong passwords get the normal 401', $codes === [401, 401, 401, 401, 401], implode(',', $codes));
+$carol->post('/api/login.php', ['email' => $emailC, 'password' => 'Wrongpass6']);
+check('the 6th attempt is blocked -> 429 with a plain message', $carol->status === 429 && str_contains($carol->last['errors'][0] ?? '', 'Too many'), "got {$carol->status}");
+$carol->post('/api/login.php', ['email' => $emailC, 'password' => $passC]);
+check('even the correct password is refused while blocked', $carol->status === 429, "got {$carol->status}");
+$carol->get('/api/workouts.php');
+check('...and that browser is not logged in', $carol->status === 401);
+$fresh = new Client($app); // a brand-new session, like an attacker who drops the cookie
+$fresh->post('/api/login.php', ['email' => strtoupper($emailC), 'password' => $passC]);
+check('a new session is still blocked (the limit is not kept in the session)', $fresh->status === 429, "got {$fresh->status}");
+$bobAgain = new Client($app);
+$bobAgain->post('/api/login.php', ['email' => $emailB, 'password' => 'Bobpass123']);
+check('another account is not affected', $bobAgain->status === 200, "got {$bobAgain->status}");
+$ghost  = "ghost.$suffix@example.com";
+$prober = new Client($app);
+$codes  = [];
+for ($i = 1; $i <= 6; $i++) {
+    $prober->post('/api/login.php', ['email' => $ghost, 'password' => "Wrongpass$i"]);
+    $codes[] = $prober->status;
+}
+check('unknown emails are limited the same way (nothing is revealed)', $codes === [401, 401, 401, 401, 401, 429], implode(',', $codes));
+// Pretend the failures happened 20 minutes ago. (The app keeps them in this temp file: email hash => timestamps.)
+$throttleFile = sys_get_temp_dir() . '/tf_tracker_login.json';
+$throttle = json_decode((string) file_get_contents($throttleFile), true) ?: [];
+$carolKey = hash('sha256', $emailC);
+check('failed attempts are kept in a temp file, not in the database or session', isset($throttle[$carolKey]) && count($throttle[$carolKey]) === 5);
+$throttle[$carolKey] = array_map(fn($t) => $t - 1200, $throttle[$carolKey]);
+file_put_contents($throttleFile, json_encode($throttle));
+$fresh->post('/api/login.php', ['email' => $emailC, 'password' => $passC]);
+check('after the wait, the correct password works again -> 200', $fresh->status === 200, "got {$fresh->status}");
+$fresh->csrf = $fresh->last['csrf_token'] ?? $fresh->csrf; // a login gives the browser a new token
+$codes = [];
+for ($i = 1; $i <= 4; $i++) {
+    $fresh->post('/api/login.php', ['email' => $emailC, 'password' => "Wrongagain$i"]);
+    $codes[] = $fresh->status;
+}
+$carol->post('/api/login.php', ['email' => $emailC, 'password' => $passC]);
+$afterSuccess = $carol->status;
+$carol->csrf  = $carol->last['csrf_token'] ?? $carol->csrf;
+for ($i = 1; $i <= 4; $i++) {
+    $carol->post('/api/login.php', ['email' => $emailC, 'password' => "Wrongmore$i"]);
+    $codes[] = $carol->status;
+}
+check('a successful login resets the counter (4 + success + 4 more wrong are never blocked)', $afterSuccess === 200 && $codes === [401, 401, 401, 401, 401, 401, 401, 401], "$afterSuccess " . implode(',', $codes));
+
+// ================================================================
+section('Weekly progress categories cover every supported exercise');
+$expectedCategories = [
+    'Push-Ups' => 'strength', 'Squats' => 'strength', 'Lunges' => 'strength',
+    'Jumping Jacks' => 'cardio', 'Plank' => 'core', 'Crunches' => 'core',
+    'Bench Press' => 'strength', 'Lat Pulldown' => 'strength', 'Bicep Curl' => 'strength',
+];
+foreach (array_keys($expectedCategories) as $exercise) {
+    $carol->post('/api/workouts.php', ['workout_name' => $exercise, 'duration_minutes' => 10]);
+}
+$categories = [];
+foreach ($carol->get('/api/dashboard.php')['week_workouts'] ?? [] as $row) {
+    $categories[$row['workout_name']] = $row['category'] ?? null;
+}
+ksort($categories);
+ksort($expectedCategories);
+check('each workout this week has its category (the six site exercises and the database ones)', $categories === $expectedCategories, json_encode($categories));
+
+// ================================================================
 section('AI Fitness Assistant (fake OpenAI server, no real calls)');
 // Start the request counters at zero for the two test users (the files live in the temp folder).
 $bobId = (int) $pdo->query("SELECT user_id FROM users WHERE email = '$emailB'")->fetchColumn();
@@ -378,7 +454,7 @@ $alice->post('/api/ai-coach.php', []);
 check('AI service error -> 502 with a friendly message', $alice->status === 502 && str_contains($alice->last['errors'][0] ?? '', 'unavailable'), $alice->raw);
 check('...and the message hides technical details', !str_contains($alice->raw, 'mock failure'));
 check('...and the dashboard still works', $alice->get('/api/dashboard.php') && $alice->status === 200);
-$pdo->exec("UPDATE fitness_goals SET description = 'BAD_JSON' WHERE description = 'FAIL_500'");
+$pdo->exec("UPDATE fitness_goals SET description = 'BAD_JSON' WHERE description = 'FAIL_500' AND user_id = $aliceId");
 $alice->post('/api/ai-coach.php', []);
 check('unusable AI answer -> 502', $alice->status === 502);
 // Requests so far: 1 ok + 1 service error + 1 bad answer = 3. Two more reach the limit of 5.
@@ -387,6 +463,21 @@ $alice->post('/api/ai-coach.php', []);
 check('requests 4 and 5 are still allowed', $alice->status === 502);
 $alice->post('/api/ai-coach.php', []);
 check('request limit: the 6th request within the hour -> 429', $alice->status === 429, "got {$alice->status}");
+// If the request counter cannot be saved, the app must refuse (fail closed) and never call the AI service.
+$quotaFile = sys_get_temp_dir() . "/tf_tracker_ai_$bobId.json";
+$mockLog   = sys_get_temp_dir() . '/tf_mock_last_request.json';
+@unlink($quotaFile);
+mkdir($quotaFile); // a folder where the file should be, so the app cannot open it
+@unlink($mockLog);
+$bob->post('/api/ai-coach.php', []);
+check('counter cannot be saved -> 503 with a friendly message', $bob->status === 503 && str_contains($bob->last['errors'][0] ?? '', 'unavailable'), "got {$bob->status}");
+check('...and nothing was sent to the AI service', !is_file($mockLog));
+rmdir($quotaFile);
+$bob->post('/api/ai-coach.php', []);
+check('once the counter can be saved again, requests work', $bob->status === 200, "got {$bob->status}");
+$quotaTimes = json_decode((string) file_get_contents($quotaFile), true);
+check('...and that request was counted (1 saved timestamp)', is_array($quotaTimes) && count($quotaTimes) === 1);
+
 $noAi = new Client($noAiApp);
 $noAi->post('/api/login.php', ['email' => $emailB, 'password' => 'Bobpass123']);
 $noAi->csrf = $noAi->last['csrf_token'] ?? '';

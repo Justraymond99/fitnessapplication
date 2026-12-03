@@ -58,8 +58,13 @@ if (logWorkoutForm) {
     }
   }
 
+  const saveButton = logWorkoutForm.querySelector('[type="submit"]');
+  let saving = false;
+
   logWorkoutForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    // A double click must not save the same workout twice.
+    if (saving) return;
     if (!logWorkoutForm.reportValidity()) return;
 
     const workout = {
@@ -72,6 +77,8 @@ if (logWorkoutForm) {
       workout.reps = workoutReps.value;
     }
 
+    saving = true;
+    if (saveButton) saveButton.disabled = true;
     try {
       await TrackerApi.request("workouts.php", "POST", workout);
     } catch (error) {
@@ -81,6 +88,10 @@ if (logWorkoutForm) {
         logMessage.textContent = error.message;
       }
       return;
+    } finally {
+      // Always allow saving again, so a failed save can be retried.
+      saving = false;
+      if (saveButton) saveButton.disabled = false;
     }
     logMessage.textContent = "Workout saved successfully!";
     logWorkoutForm.reset();
