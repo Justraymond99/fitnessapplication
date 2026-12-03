@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Log Workout - TF.Tracker</title>
     <link rel="stylesheet" href="css/style.css?v=dark-orange-4" />
-    <script src="js/storage.js" defer></script>
+    <script src="js/api.js" defer></script>
     <script src="js/log-workout.js" defer></script>
   </head>
   <body>
@@ -35,7 +35,8 @@
         <h1>Put the work on record.</h1>
         <p>
           Record your completed workouts and track your fitness progress.
-          Workouts are saved only in this browser.
+          Workouts are saved to your account, so log in to record and view
+          them.
         </p>
         <form id="logWorkoutForm">
           <div class="form-group">
@@ -60,6 +61,28 @@
               min="1"
               max="600"
               required
+            />
+          </div>
+          <div class="form-group">
+            <label for="workoutSets">Sets (optional)</label>
+            <input
+              type="number"
+              id="workoutSets"
+              name="sets"
+              placeholder="Number of sets"
+              min="1"
+              max="50"
+            />
+          </div>
+          <div class="form-group">
+            <label for="workoutReps">Reps per set (optional)</label>
+            <input
+              type="number"
+              id="workoutReps"
+              name="reps"
+              placeholder="Reps in each set"
+              min="1"
+              max="1000"
             />
           </div>
           <button type="submit" class="btn log-btn">Save Workout</button>
