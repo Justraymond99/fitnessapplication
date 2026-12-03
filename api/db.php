@@ -5,7 +5,8 @@ function config(): array
 {
     static $config = null;
     if ($config === null) {
-        $file = __DIR__ . '/config.php';
+        // The tests point TF_CONFIG_FILE at a temporary copy, so they never read the real key.
+        $file = getenv('TF_CONFIG_FILE') ?: __DIR__ . '/config.php';
         if (!is_file($file)) {
             throw new RuntimeException('api/config.php is missing. Copy api/config.example.php to api/config.php.');
         }

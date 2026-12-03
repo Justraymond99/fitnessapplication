@@ -56,14 +56,34 @@ function start_server(string $address, ?string $router, array $env): mixed
         array_merge(getenv(), $env)
     );
 }
-$fakeAi = ['OPENAI_API_KEY' => 'test-key-123', 'OPENAI_BASE_URL' => 'http://127.0.0.1:8081/v1'];
-$servers[] = start_server('127.0.0.1:8080', null, $fakeAi);
+// Each app server gets its own temporary config. Both point the AI base URL at the
+// mock, so no test can reach the real OpenAI service, even by mistake.
+$realConfig = require "$root/api/config.php";
+$aiConfig   = sys_get_temp_dir() . '/tf_test_config_ai.php';
+$noAiConfig = sys_get_temp_dir() . '/tf_test_config_noai.php';
+$mockUrl    = 'http://127.0.0.1:8081/v1';
+file_put_contents($aiConfig, '<?php return ' . var_export(array_merge($realConfig, ['openai_api_key' => 'test-key-123', 'openai_base_url' => $mockUrl]), true) . ';');
+file_put_contents($noAiConfig, '<?php return ' . var_export(array_merge($realConfig, ['openai_api_key' => '', 'openai_base_url' => $mockUrl]), true) . ';');
+
+// Safety stop: never run if a test config could reach the real OpenAI service.
+foreach ([$aiConfig, $noAiConfig] as $file) {
+    $check = require $file;
+    if (!str_starts_with((string) $check['openai_base_url'], 'http://127.0.0.1:8081/')) {
+        @unlink($aiConfig);
+        @unlink($noAiConfig);
+        exit("Stopped: a test config points at the real AI service. No requests were sent.\n");
+    }
+}
+
+$servers[] = start_server('127.0.0.1:8080', null, ['TF_CONFIG_FILE' => $aiConfig]);
 $servers[] = start_server('127.0.0.1:8081', "$root/tests/mock-openai.php", []);
-$servers[] = start_server('127.0.0.1:8082', null, ['OPENAI_API_KEY' => '']);
-register_shutdown_function(function () use ($servers) {
+$servers[] = start_server('127.0.0.1:8082', null, ['TF_CONFIG_FILE' => $noAiConfig]);
+register_shutdown_function(function () use ($servers, $aiConfig, $noAiConfig) {
     foreach ($servers as $server) {
         proc_terminate($server);
     }
+    @unlink($aiConfig);
+    @unlink($noAiConfig);
 });
 foreach ([$app, 'http://127.0.0.1:8081', $noAiApp] as $url) {
     for ($i = 0; $i < 50 && @file_get_contents($url . '/index.html') === false && !str_contains($url, '8081'); $i++) {
