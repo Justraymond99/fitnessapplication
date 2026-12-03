@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login - TF.Tracker</title>
     <link rel="stylesheet" href="css/style.css?v=dark-orange-3" />
+    <script src="js/api.js" defer></script>
     <script src="js/auth.js" defer></script>
   </head>
   <body>
@@ -31,12 +32,8 @@
         <div class="login-container">
           <span class="eyebrow">YOUR FITNESS STARTS HERE</span>
           <h1>Welcome Back!</h1>
-          <p class="demo-note">
-            Frontend demo only. Use sample details; no account is created and no
-            credentials are saved.
-          </p>
           <p>Login to your TF.Tracker account</p>
-          <form id="loginForm" data-demo-form onsubmit="return false;">
+          <form id="loginForm" data-auth-form data-endpoint="login.php">
             <div class="form-group">
               <label for="email"> Email Address </label>
               <input
@@ -67,11 +64,6 @@
             <button type="submit" class="btn login-btn">Login</button>
           </form>
           <p id="authMessage" role="status"></p>
-          <p>
-            <a class="btn-secondary" href="dashboard.html"
-              >Explore Demo Dashboard</a
-            >
-          </p>
           <p class="register-link">
             Don't have an account?
             <a href="register.html">Register</a>
