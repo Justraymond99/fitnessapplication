@@ -2,6 +2,17 @@
 
 A college fitness website. HTML, CSS and JavaScript in the browser. Plain PHP, PDO and MySQL/MariaDB on the server. The page scripts talk to the PHP files in `api/`, and PHP sessions keep users logged in.
 
+## Fastest Windows/XAMPP demo (default installation)
+
+1. Install XAMPP if needed, then open its Control Panel and **Start MySQL**.
+2. Download this complete repository / check out the `backend-completion` branch.
+3. Double-click **`start-demo.bat`** in the project folder.
+4. The helper creates **`api/config.php`** from the local example, creates and imports **`fitness_website`** only when its database is empty, starts the PHP development server and opens the site in your browser.
+
+It does **not** overwrite an existing database or configuration file. It assumes the default XAMPP folder (`C:\\xampp`) and default MySQL account (`root`, empty password). If those have been customized, use the manual steps below instead. The PHP server runs locally on port 8000; the script prints its process ID so you can stop it. No production hosting is configured.
+
+**AI is optional:** Create your own private API key at https://platform.openai.com/api-keys and set `openai_api_key` in your ignored local `api/config.php`, or set `OPENAI_API_KEY` before starting the launcher. Never commit your key or send it to a classmate. The regular fitness features work without it. Automated tests use a mock provider and incur no API charges.
+
 ## Set up on your computer
 
 You need PHP 8.1 or newer with the `pdo_mysql` extension, and MySQL or MariaDB. XAMPP has all of these.
