@@ -30,7 +30,7 @@ if (!(Test-Path $config)) {
     Write-Host "Using existing api/config.php; left it unchanged."
 }
 
-& $php -r 'exit(extension_loaded("pdo_mysql") && extension_loaded("curl") ? 0 : 1);'
+& $php -r "exit(extension_loaded('pdo_mysql') && extension_loaded('curl') ? 0 : 1);"
 if ($LASTEXITCODE -ne 0) {
     Stop-Demo "XAMPP PHP needs pdo_mysql and curl enabled in php.ini."
 }
