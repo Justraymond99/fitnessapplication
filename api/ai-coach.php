@@ -126,8 +126,18 @@ curl_setopt_array($curl, [
 $response = curl_exec($curl);
 $status   = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 if ($response === false || $status !== 200) {
-    // Log the real reason for the developer; show the user a plain message.
-    error_log('AI coach: OpenAI request failed, HTTP ' . $status . ' ' . curl_error($curl));
+    // Log the real reason for the developer (the provider's error type and message, never the key).
+    // The user only sees a plain message.
+    $reply         = json_decode((string) $response, true);
+    $providerError = is_array($reply['error'] ?? null) ? $reply['error'] : [];
+    error_log(sprintf(
+        'AI coach: OpenAI request failed, HTTP %d, curl "%s", type "%s", code "%s", message "%s"',
+        $status,
+        curl_error($curl),
+        $providerError['type'] ?? '-',
+        $providerError['code'] ?? '-',
+        shorten((string) ($providerError['message'] ?? ''), 200)
+    ));
     fail('The AI Fitness Assistant is unavailable right now. The rest of your dashboard still works.', 502);
 }
 
