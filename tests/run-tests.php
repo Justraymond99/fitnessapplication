@@ -53,7 +53,9 @@ function start_server(string $address, ?string $router, array $env): mixed
         [['file', $nul, 'r'], ['file', $nul, 'w'], ['file', $logFile, 'a']],
         $pipes,
         $root,
-        array_merge(getenv(), $env)
+        // Empty values make ai-coach.php fall back to the test config, so a developer's
+        // OPENAI_API_KEY or OPENAI_BASE_URL can never reach the real service from tests.
+        array_merge(getenv(), ['OPENAI_API_KEY' => '', 'OPENAI_BASE_URL' => ''], $env)
     );
 }
 // Each app server gets its own temporary config. Both point the AI base URL at the

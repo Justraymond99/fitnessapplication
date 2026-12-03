@@ -1,2 +1,5 @@
 # Local secrets (copy api/config.example.php to api/config.php)
 api/config.php
+
+# Local runtime logs (may contain provider error details)
+logs/

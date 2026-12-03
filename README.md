@@ -67,6 +67,7 @@ If you see "could not find driver", run `php -d extension=pdo_mysql tests/run-te
 | `api/ai-coach.php` | The AI Fitness Assistant. |
 | `fitness_website.sql` | The database schema (unchanged). |
 | `tests/` | The test script and the fake OpenAI server. |
+| `logs/` | Local server logs. Git ignores this folder. |
 
 ## How the Phase III ERD maps to the SQL
 
@@ -81,6 +82,20 @@ The SQL file is the source of truth. It covers everything in the ERD and adds a 
 | `PROGRESS_RECORDS.height_m`, `bmi` | `progress_logs.height_cm`, generated `bmi` | Height is in centimeters. The database calculates BMI. |
 
 The tables `workout_routines`, `routine_exercises` and `user_profiles` are not used by the site yet.
+
+## Verification results (December 3, 2026)
+
+| Check | Result |
+|---|---|
+| Mocked tests (`php tests/run-tests.php`) | 100 of 100 checks passed. The tests never call OpenAI. |
+| Clean launcher setup (`start-demo.ps1`, simulated XAMPP folder, empty database) | Passed after fixing a PowerShell quoting bug in the PHP extension check. The schema imported, the server started, and the AI button returned 503 with no key. |
+| Model access (`gpt-6-luna`) | Available (HTTP 200 from the models endpoint). |
+| Live OpenAI request (one click, authorized) | Passed. The focus, three exercises and a tip displayed. The request took about 4.5 seconds and returned HTTP 200. |
+| Logout with a stale CSRF token | Passed. Logout returns to `login.html`, the server session ends, and private endpoints return 401. |
+| Data after restarting the server | Passed. The goal, BMI and workout were still there. |
+| Key exposure | Passed. `api/config.php` is git-ignored and not in git history. Requesting `api/config.php` returns an empty body. No key appears in the HTML, JS, README or PR. |
+
+Two earlier live attempts failed with the generic "unavailable" message. Their cause was not captured at the time, so it is not confirmed. When an AI request fails, the server logs the provider's error type and message to PHP's error log, never the key. To keep that log in a file, start PHP with `php -d log_errors=1 -d error_log=logs/php-errors.log -S localhost:8000`; `logs/` is git-ignored. The next request succeeded and logged no provider error.
 
 ## Limits
 
