@@ -1,7 +1,7 @@
 "use strict";
 
-// Demo forms validate locally and never store or submit credentials.
-document.querySelectorAll("[data-demo-form]").forEach((form) => {
+// Register and login forms. They check the input, then send it to the PHP backend.
+document.querySelectorAll("[data-auth-form]").forEach((form) => {
   const password = form.querySelector("#password");
   const confirmation = form.querySelector("#confirm_password");
   const message = document.getElementById("authMessage");
@@ -48,12 +48,37 @@ document.querySelectorAll("[data-demo-form]").forEach((form) => {
     hidePasswords();
   });
 
-  form.addEventListener("submit", (event) => {
+  // Shown on the login page right after a successful registration.
+  if (new URLSearchParams(window.location.search).has("registered")) {
+    message.textContent = "Account created. Please log in.";
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     validatePasswords();
     if (!form.reportValidity()) return;
-    form.reset();
-    message.textContent =
-      "Demo complete. No account was created or signed in. You can explore the dashboard below.";
+
+    // Field ids on the page -> field names the server expects.
+    const data = {
+      email: form.querySelector("#email").value,
+      password: password.value,
+    };
+    if (confirmation) {
+      data.full_name = form.querySelector("#fullname").value;
+      data.confirm_password = confirmation.value;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await TrackerApi.request(form.dataset.endpoint, "POST", data);
+      // Registered -> go log in. Logged in -> go to the dashboard.
+      window.location.href = confirmation
+        ? "login.html?registered=1"
+        : "dashboard.html";
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+    }
   });
 });

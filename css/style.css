@@ -877,3 +877,46 @@ input::placeholder {
     transition: none !important;
   }
 }
+
+/* Backend-connected dashboard cards (goals, BMI, AI assistant) */
+.dashboard-wide {
+  grid-column: 1/-1;
+}
+.dashboard-form {
+  margin-top: 24px;
+}
+.recent-workouts .btn {
+  border: 0;
+}
+button.completed {
+  border: 0;
+  cursor: pointer;
+}
+.dashboard-message:not(:empty),
+#dashboardMessage:not(:empty) {
+  margin: 20px 0 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.small-note {
+  font-size: 11px;
+  margin: 16px 0;
+}
+#aiLoading {
+  margin-top: 16px;
+  color: var(--accent);
+}
+#aiResult {
+  margin-top: 24px;
+}
+#aiResult h3 {
+  font-size: 13px;
+  margin: 18px 0 6px;
+}
+#aiResult ol {
+  padding-left: 20px;
+  color: var(--muted);
+}
