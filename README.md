@@ -1,0 +1,80 @@
+# TF.Tracker
+
+A college fitness website. HTML, CSS and JavaScript in the browser. Plain PHP, PDO and MySQL/MariaDB on the server. The page scripts talk to the PHP files in `api/`, and PHP sessions keep users logged in.
+
+## Set up on your computer
+
+You need PHP 8.1 or newer with the `pdo_mysql` extension, and MySQL or MariaDB. XAMPP has all of these.
+
+1. Start MySQL (in XAMPP, start the **MySQL** module).
+2. Create the database and import the schema. In phpMyAdmin, click **New**, name it `fitness_website`, choose `utf8mb4_unicode_ci`, then open it, click **Import**, and pick `fitness_website.sql`. Or run these commands from the project folder:
+
+   ```
+   mysql -u root -e "CREATE DATABASE fitness_website CHARACTER SET utf8mb4"
+   mysql -u root fitness_website < fitness_website.sql
+   ```
+
+3. Copy `api/config.example.php` to `api/config.php`. Set the database user and password. XAMPP uses user `root` and an empty password. Git ignores `api/config.php`, so your passwords stay on your computer.
+4. Serve the folder. Choose one:
+   - XAMPP: copy the project folder to `C:\xampp\htdocs\fitnessapplication`, start **Apache**, and open `http://localhost/fitnessapplication/`.
+   - PHP's built-in server: run `php -S localhost:8000` in the project folder and open `http://localhost:8000/`. If PHP says "could not find driver", run `php -d extension=pdo_mysql -S localhost:8000` instead, or remove the `;` before `extension=pdo_mysql` in `php.ini`.
+5. Open **Login**, choose **Register**, create an account, then log in.
+
+Do not open the `.html` files by double-clicking them. The PHP files only run through a server.
+
+## Turn on the AI Fitness Assistant (optional)
+
+The dashboard works without it. Without a key, the AI button shows "not set up on this server yet".
+
+1. Create an API key in your OpenAI account. Keep it secret.
+2. Set the key on the server. Choose one:
+   - Set the environment variable `OPENAI_API_KEY` before you start PHP. In PowerShell, run `$env:OPENAI_API_KEY="sk-..."` and then start `php -S`.
+   - Or put the key in `openai_api_key` in `api/config.php`.
+3. Optional: change `openai_model` in `api/config.php`. The default is `gpt-6-luna`, the cheapest current OpenAI model at the time of writing. If you pick a model that rejects `reasoning_effort` (for example `gpt-4o-mini`), set `openai_reasoning_effort` to an empty string.
+
+Each user can make 5 AI requests per hour (`ai_requests_per_hour`). Each click sends the user's goal text, recent workout names and minutes, minutes this week, and latest BMI to OpenAI. It never sends the name, email, password, or user ID.
+
+## Run the tests
+
+The tests use the database in `api/config.php`. Point it at a test database, not your real one. The tests create two users and delete them when they finish. They start their own PHP servers on ports 8080 to 8082 and a fake OpenAI server, so they never call OpenAI or cost money.
+
+```
+php tests/run-tests.php
+```
+
+If you see "could not find driver", run `php -d extension=pdo_mysql tests/run-tests.php`.
+
+## Files
+
+| Path | What it does |
+|---|---|
+| `*.html`, `css/`, `js/` | The pages and their scripts. `js/api.js` is the shared helper that calls the backend. |
+| `api/db.php` | Reads `config.php` and opens the PDO connection. |
+| `api/auth.php` | Shared helpers: JSON replies, sessions, login check, CSRF check, input checkers. |
+| `api/register.php`, `login.php`, `logout.php`, `session.php` | Accounts and sessions. |
+| `api/workouts.php`, `goals.php`, `progress.php`, `dashboard.php` | Saving and reading the user's data. |
+| `api/ai-coach.php` | The AI Fitness Assistant. |
+| `fitness_website.sql` | The database schema (unchanged). |
+| `tests/` | The test script and the fake OpenAI server. |
+
+## How the Phase III ERD maps to the SQL
+
+The SQL file is the source of truth. It covers everything in the ERD and adds a few columns.
+
+| ERD | SQL | Note |
+|---|---|---|
+| `USERS.username` | `users.full_name` | The register form asks for a full name. |
+| `FITNESS_GOALS.target_value` | `fitness_goals.target_weight_kg` | The SQL adds `description`, `start_date` and `status`. |
+| `WORKOUTS` | `workouts` | The SQL stores a date and time. |
+| `EXERCISES` (with sets and repetitions) | `exercises` + `workout_sets` | One `workout_sets` row per set. |
+| `PROGRESS_RECORDS.height_m`, `bmi` | `progress_logs.height_cm`, generated `bmi` | Height is in centimeters. The database calculates BMI. |
+
+The tables `workout_routines`, `routine_exercises` and `user_profiles` are not used by the site yet.
+
+## Limits
+
+- BMI is a general screening number, not a medical diagnosis.
+- One progress record is kept per user per day. Saving again on the same day updates that record.
+- The AI request limit counts requests in a temp file on the server. It resets if the server's temp folder is cleared.
+- Login does not limit repeated wrong passwords.
+- Tested on MariaDB 10.4.32 and PHP 8.3. Other versions are untested.
