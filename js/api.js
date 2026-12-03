@@ -23,7 +23,7 @@ const TrackerApi = {
 
   // Sends a request and returns the parsed JSON. Throws an Error whose
   // .status is the HTTP code and .messages is a list of readable messages.
-  async request(path, method = "GET", body = undefined) {
+  async request(path, method = "GET", body = undefined, isRetry = false) {
     await this.ready;
     const options = {
       method: method,
@@ -44,6 +44,12 @@ const TrackerApi = {
       throw this.makeError(0, [
         "Could not reach the server. Make sure the PHP server is running.",
       ]);
+    }
+    if (response.status === 403 && !isRetry) {
+      // The token is out of date (for example, you logged in again in another tab).
+      // Get a fresh one and try the same request once more.
+      this.start();
+      return this.request(path, method, body, true);
     }
     if (!response.ok || !data.ok) {
       throw this.makeError(response.status, data.errors || ["Request failed."]);
@@ -82,7 +88,9 @@ const TrackerApi = {
       try {
         await this.request("logout.php", "POST", {});
       } catch {
-        // Even if logout fails, send the user to the login page.
+        // Stay on the page. Sending the user away would look like a logout that did not happen.
+        link.textContent = "Logout failed. Try again";
+        return;
       }
       window.location.href = "login.html";
     });
