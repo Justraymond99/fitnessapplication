@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 25, 2026 at 01:48 AM
+-- Generation Time: Dec 16, 2026 at 01:44 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -46,7 +46,8 @@ INSERT INTO `exercises` (`exercise_id`, `exercise_name`, `muscle_group`, `descri
 (5, 'Shoulder Press', 'Shoulders', NULL),
 (6, 'Cable Row', 'Back', NULL),
 (7, 'Leg Curl', 'Legs', NULL),
-(8, 'Tricep Pushdown', 'Arms', NULL);
+(8, 'Tricep Pushdown', 'Arms', NULL),
+(9, 'Push-Ups', 'Chest', NULL);
 
 -- --------------------------------------------------------
 
@@ -65,6 +66,13 @@ CREATE TABLE `fitness_goals` (
   `status` enum('active','completed','cancelled') NOT NULL DEFAULT 'active'
 ) ;
 
+--
+-- Dumping data for table `fitness_goals`
+--
+
+INSERT INTO `fitness_goals` (`goal_id`, `user_id`, `goal_type`, `description`, `target_weight_kg`, `start_date`, `target_date`, `status`) VALUES
+(2, 2, 'weight_loss', '3 times a week', 150.00, '2026-12-06', '2027-03-31', 'active');
+
 -- --------------------------------------------------------
 
 --
@@ -79,6 +87,13 @@ CREATE TABLE `progress_logs` (
   `height_cm` decimal(5,2) NOT NULL CHECK (`height_cm` > 0),
   `bmi` decimal(8,2) GENERATED ALWAYS AS (round(`weight_kg` / pow(nullif(`height_cm`,0) / 100,2),2)) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `progress_logs`
+--
+
+INSERT INTO `progress_logs` (`progress_id`, `user_id`, `log_date`, `weight_kg`, `height_cm`) VALUES
+(3, 2, '2026-12-09', 89.10, 152.40);
 
 -- --------------------------------------------------------
 
@@ -107,6 +122,13 @@ CREATE TABLE `users` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `created_at`) VALUES
+(2, 'Test User', 'testuser@example.com', '$2y$10$ATaD7WHMJaFIQGVsLdYqluuZgF11cK35H2KkXnzZsQW7/8isPgJri', '2026-12-07 00:20:01');
+
 -- --------------------------------------------------------
 
 --
@@ -132,6 +154,21 @@ CREATE TABLE `v_latest_progress` (
 ,`weight_kg` decimal(6,2)
 ,`height_cm` decimal(5,2)
 ,`bmi` decimal(8,2)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Stand-in structure for view `v_recent_workouts`
+-- (See below for the actual view)
+--
+CREATE TABLE `v_recent_workouts` (
+`user_id` int(10) unsigned
+,`workout_id` int(10) unsigned
+,`workout_day` date
+,`workout_name` varchar(100)
+,`exercise_name` varchar(100)
+,`muscle_group` varchar(50)
 );
 
 -- --------------------------------------------------------
@@ -182,6 +219,14 @@ CREATE TABLE `workouts` (
   `notes` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `workouts`
+--
+
+INSERT INTO `workouts` (`workout_id`, `user_id`, `workout_date`, `workout_name`, `duration_minutes`, `notes`) VALUES
+(2, 2, '2026-12-06 19:22:23', 'Push-Ups', 90, NULL),
+(3, 2, '2026-12-09 20:03:49', 'Push-Ups', 40, NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -210,6 +255,17 @@ CREATE TABLE `workout_sets` (
   `weight_kg` decimal(7,2) NOT NULL DEFAULT 0.00 CHECK (`weight_kg` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `workout_sets`
+--
+
+INSERT INTO `workout_sets` (`set_id`, `workout_id`, `exercise_id`, `set_number`, `reps`, `weight_kg`) VALUES
+(4, 2, 9, 1, 100, 0.00),
+(5, 2, 9, 2, 100, 0.00),
+(6, 3, 9, 1, 15, 0.00),
+(7, 3, 9, 2, 15, 0.00),
+(8, 3, 9, 3, 15, 0.00);
+
 -- --------------------------------------------------------
 
 --
@@ -218,6 +274,15 @@ CREATE TABLE `workout_sets` (
 DROP TABLE IF EXISTS `v_latest_progress`;
 
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_latest_progress`  AS SELECT `ranked`.`progress_id` AS `progress_id`, `ranked`.`user_id` AS `user_id`, `ranked`.`log_date` AS `log_date`, `ranked`.`weight_kg` AS `weight_kg`, `ranked`.`height_cm` AS `height_cm`, `ranked`.`bmi` AS `bmi` FROM (select `p`.`progress_id` AS `progress_id`,`p`.`user_id` AS `user_id`,`p`.`log_date` AS `log_date`,`p`.`weight_kg` AS `weight_kg`,`p`.`height_cm` AS `height_cm`,`p`.`bmi` AS `bmi`,row_number() over ( partition by `p`.`user_id` order by `p`.`log_date` desc,`p`.`progress_id` desc) AS `rn` from `progress_logs` `p`) AS `ranked` WHERE `ranked`.`rn` = 1 ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure for view `v_recent_workouts`
+--
+DROP TABLE IF EXISTS `v_recent_workouts`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_recent_workouts`  AS SELECT DISTINCT `w`.`user_id` AS `user_id`, `w`.`workout_id` AS `workout_id`, cast(`w`.`workout_date` as date) AS `workout_day`, `w`.`workout_name` AS `workout_name`, `e`.`exercise_name` AS `exercise_name`, `e`.`muscle_group` AS `muscle_group` FROM ((`workouts` `w` join `workout_sets` `s` on(`w`.`workout_id` = `s`.`workout_id`)) join `exercises` `e` on(`s`.`exercise_id` = `e`.`exercise_id`)) WHERE `w`.`workout_date` >= curdate() - interval 6 day AND `w`.`workout_date` < curdate() + interval 1 day ;
 
 -- --------------------------------------------------------
 
@@ -312,7 +377,7 @@ ALTER TABLE `workout_sets`
 -- AUTO_INCREMENT for table `exercises`
 --
 ALTER TABLE `exercises`
-  MODIFY `exercise_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `exercise_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `fitness_goals`
@@ -324,19 +389,19 @@ ALTER TABLE `fitness_goals`
 -- AUTO_INCREMENT for table `progress_logs`
 --
 ALTER TABLE `progress_logs`
-  MODIFY `progress_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `progress_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `workouts`
 --
 ALTER TABLE `workouts`
-  MODIFY `workout_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `workout_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `workout_routines`
@@ -348,7 +413,7 @@ ALTER TABLE `workout_routines`
 -- AUTO_INCREMENT for table `workout_sets`
 --
 ALTER TABLE `workout_sets`
-  MODIFY `set_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `set_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- Constraints for dumped tables
