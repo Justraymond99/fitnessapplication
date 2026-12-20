@@ -83,6 +83,75 @@ if (dashboard) {
     });
   }
 
+  /* ====================================
+       WORKOUT SUMMARY LOG
+       (full history from api/workouts.php, newest first, up to 100)
+       ==================================== */
+  const summaryLog = document.getElementById("summaryLog");
+  const summaryTotals = document.getElementById("summaryTotals");
+
+  function showSummaryMessage(text) {
+    summaryLog.innerHTML = "";
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = text;
+    row.appendChild(cell);
+    summaryLog.appendChild(row);
+  }
+
+  function formatDate(value) {
+    // workout_date is "YYYY-MM-DD HH:MM:SS"; build a local date so it doesn't shift a day.
+    const parts = String(value).slice(0, 10).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return value;
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(
+      undefined,
+      { year: "numeric", month: "short", day: "numeric" },
+    );
+  }
+
+  async function loadWorkoutSummary() {
+    try {
+      const data = await TrackerApi.request("workouts.php");
+      const workouts = data.workouts || [];
+      summaryLog.innerHTML = "";
+      if (workouts.length === 0) {
+        summaryTotals.textContent = "";
+        showSummaryMessage("No workouts recorded yet.");
+        return;
+      }
+      let minutes = 0;
+      workouts.forEach(function (workout) {
+        minutes += Number(workout.duration_minutes) || 0;
+        const hasSets = Number(workout.total_sets) > 0;
+        const row = document.createElement("tr");
+        [
+          formatDate(workout.workout_date),
+          workout.workout_name,
+          workout.duration_minutes + " min",
+          hasSets ? workout.total_sets : "—",
+          hasSets ? workout.total_reps : "—",
+        ].forEach(function (value) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        summaryLog.appendChild(row);
+      });
+      summaryTotals.textContent =
+        "Showing " +
+        workouts.length +
+        (workouts.length === 1 ? " workout" : " workouts") +
+        " · " +
+        minutes +
+        " minutes" +
+        (workouts.length === 100 ? " (latest 100)" : "");
+    } catch (error) {
+      summaryTotals.textContent = "";
+      showSummaryMessage(error.message);
+    }
+  }
+
   async function loadDashboard() {
     try {
       const data = await TrackerApi.request("dashboard.php");
@@ -91,6 +160,7 @@ if (dashboard) {
       document.querySelectorAll("[data-needs-login]").forEach((card) => {
         card.hidden = false;
       });
+      loadWorkoutSummary();
       document.dispatchEvent(new CustomEvent("dashboard-ready"));
     } catch (error) {
       if (error.status === 401) {

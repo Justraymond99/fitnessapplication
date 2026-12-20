@@ -920,3 +920,37 @@ button.completed {
   padding-left: 20px;
   color: var(--muted);
 }
+/* Workout summary log on the dashboard */
+.summary-table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.summary-table th,
+.summary-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.summary-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.summary-table td {
+  color: var(--muted);
+}
+.summary-table td:nth-child(2) {
+  color: inherit;
+  font-weight: 600;
+}
+.summary-table tbody tr:last-child td {
+  border-bottom: 0;
+}

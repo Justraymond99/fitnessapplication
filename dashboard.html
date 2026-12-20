@@ -94,6 +94,26 @@
           <p>No workouts recorded yet.</p>
         </div>
       </section>
+      <section class="recent-workouts dashboard-wide" data-needs-login hidden>
+        <h2>Workout Summary</h2>
+        <p id="summaryTotals" class="small-note"></p>
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Workout</th>
+                <th scope="col">Duration</th>
+                <th scope="col">Sets</th>
+                <th scope="col">Reps</th>
+              </tr>
+            </thead>
+            <tbody id="summaryLog">
+              <tr><td colspan="5">Loading workouts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section class="recent-workouts" data-needs-login hidden>
         <h2>Fitness Goals</h2>
         <div id="goalsList" class="dashboard-list"></div>
